@@ -16,6 +16,8 @@ var won := false
 var origin := Vector2.ZERO
 
 var rule_label: Label
+var deaths_label: Label
+var hint_button: Button
 var win_shade: ColorRect
 var win_label: Label
 
@@ -51,6 +53,23 @@ func _build_hud() -> void:
 	rule_label.add_theme_color_override("font_color", Color("#e6e9f0"))
 	layer.add_child(rule_label)
 
+	deaths_label = Label.new()
+	deaths_label.name = "DeathsLabel"
+	deaths_label.position = Vector2(660, 24)
+	deaths_label.size = Vector2(460, 30)
+	deaths_label.add_theme_font_size_override("font_size", 18)
+	deaths_label.add_theme_color_override("font_color", Color("#e6e9f0"))
+	layer.add_child(deaths_label)
+
+	hint_button = Button.new()
+	hint_button.name = "HintButton"
+	hint_button.position = Vector2(660, 60)
+	hint_button.size = Vector2(460, 60)
+	hint_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_button.add_theme_font_size_override("font_size", 14)
+	hint_button.visible = false
+	layer.add_child(hint_button)
+
 	win_shade = ColorRect.new()
 	win_shade.color = Color(0.02, 0.03, 0.05, 0.95)
 	win_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -75,6 +94,7 @@ func _update_hud() -> void:
 	lines.append("")
 	lines.append("R: restart      deaths: %d" % deaths)
 	rule_label.text = "\n".join(lines)
+	deaths_label.text = "Deaths this level: %d" % deaths
 
 
 # --- Level flow ------------------------------------------------------------
@@ -93,7 +113,23 @@ func reset_level() -> void:
 	win_label.visible = false
 	_center_grid()
 	_update_hud()
+	_update_hint()
 	queue_redraw()
+
+
+func _truth_text() -> String:
+	var truth := String(level.get("glitch", ""))
+	if truth == "":
+		return "No hidden rule in this level."
+	return truth
+
+
+func _update_hint() -> void:
+	if deaths >= 5:
+		hint_button.text = "HINT: " + _truth_text()
+		hint_button.visible = true
+	else:
+		hint_button.visible = false
 
 
 func _advance() -> void:
